@@ -58,7 +58,7 @@ class CampusTour {
     link.textContent = this.en ? 'Back to campus tour' : '返回校园导览';
     link.hidden = false;
     topics.tour = this.label;
-    txt('mapTour', this.label);
+    txt('mapTourLabel', this.label);
     txt('guideLabel', this.label + ' ›');
     $('guideLabel').hidden = false;
     $('where').disabled = false;
@@ -82,51 +82,20 @@ class CampusTour {
     w.action(2, 0);
   }
 
-  show(container, d) {
+  panel(d) {
     const { lang, origin } = this.request;
     const current = nearbyTour(this.stops, points, d, this.selected);
-    const nav = document.createElement('nav');
-    const warning = document.createElement('p');
-    warning.hidden = true;
-    warning.setAttribute('role', 'status');
-    nav.addEventListener('click', event => {
-      if (!navigator.onLine && event.target.closest('a')) {
-        event.preventDefault();
-        warning.textContent = this.en ? 'Offline. Reconnect or continue exploring.' :
-          '网络已断开，可继续漫游或联网后重试。';
-        warning.hidden = false;
-      }
-    });
-    nav.className = 'tour-links';
-    nav.lang = lang;
-    nav.setAttribute('aria-label', this.label);
+    const links = [];
     const add = (title, stop, showName = true) => {
-      const link = document.createElement('a');
-      link.href = tourPath(lang, stop);
-      link.textContent = title;
-      if (stop && showName) {
-        const name = document.createElement('span');
-        name.textContent = stop[lang];
-        link.append(name);
-      }
-      nav.append(link);
+      links.push({ title, href: tourPath(lang, stop), place: showName && stop ? stop[lang] : undefined });
     };
     if (current) {
       add(this.en ? 'Tour this place' : '查看此处导览', current);
     } else {
-      const hint = document.createElement('p');
-      hint.textContent = this.en ? 'Choose a tour stop' : '此处暂无明确匹配，请选择导览地点';
-      nav.append(hint);
       for (const stop of this.stops) add(stop[lang], stop, false);
     }
     if (origin) add(this.en ? 'Back to start' : '回到出发地', origin);
     add(this.en ? 'Campus overview' : '导览全景');
-    const note = document.createElement('p');
-    note.textContent = this.en
-      ? 'Leaving the game discards your progress. Continue exploring to keep your current position.'
-      : '离开游戏后，漫游进度不会保存。选择「继续漫游」可留在当前位置。';
-    nav.append(note, warning);
-    container.append(nav);
-    nav.querySelector('a').focus({ preventScroll: true });
+    return { links, english: this.en, label: this.label, ambiguous: !current };
   }
 }

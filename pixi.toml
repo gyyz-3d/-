@@ -1,0 +1,16 @@
+[workspace]
+name = "gyyz-game"
+channels = ["https://prefix.dev/github-releases", "conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.13.*"
+deno = ">=2.9.8,<2.10"
+
+[tasks]
+setup = { cmd = "deno install --frozen", cwd = "frontend" }
+check = { cmd = "deno task typecheck && deno task lint && deno fmt --check", cwd = "frontend" }
+build = "python scripts/build_game.py"
+verify = "python scripts/verify.py"
+browser = { cmd = "deno run -A npm:playwright install chromium", cwd = "frontend" }
+test-ui = { cmd = "deno run -A tests/panels.mjs", cwd = "frontend" }

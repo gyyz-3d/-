@@ -1,48 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans" data-astryx-theme="site">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d2831"><meta name="description" content="漫游贵阳一中 · 从校园到观山湖，步行、骑车、驾车和飞行。离线 3D 游戏。">
-<meta name="game-build" content="4208">
+<meta name="game-build" content="4209">
 <title>漫游贵阳一中</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23132f38' width='32' height='32' rx='8'/%3E%3Cpath fill='%238de6ce' d='M16 4L2 12v2h28v-2ZM5 15h4v10h-4zM14 15h4v10h-4zM23 15h4v10h-4zM3 26h26v2H3z'/%3E%3C/svg%3E">
+<script type="text/javascript">
+try {
+  const theme = localStorage.getItem("campus-theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+} catch { /* File URLs and private windows may disable storage. */ }
+</script>
 <style>{{CSS}}</style></head>
 <body>
-<canvas id="game" tabindex="0" aria-label="漫游贵阳一中三维场景"></canvas>
-<div id="hud" hidden>
- <button id="where" class="plate" data-do="tour" disabled><small id="region"></small><strong id="place"></strong><span id="guideLabel" hidden></span></button>
- <div class="cluster"><button class="plate" id="day" data-do="light" aria-label="时间与天气"><time id="watch"></time><b id="period"></b><span id="weather"></span></button>
- <button class="round plate" data-do="photo" data-icon="camera" aria-label="拍照 P" title="拍照　P"></button><button class="round plate" data-do="menu" data-icon="menu" aria-label="菜单 Esc" title="菜单　Esc"></button></div>
- <button id="compass" class="plate" data-do="map" aria-label="地图 M" title="打开地图　M"><canvas id="mini"></canvas><small>N</small></button>
- <div id="dial" class="plate" hidden></div>
- <div id="toast" class="plate" aria-live="polite" hidden></div>
- <div id="chat" class="plate" hidden></div>
- <button class="plate" id="action" hidden></button>
- <div id="intro" class="plate"><kbd>W A S D</kbd> 移动 <em></em> 拖动环顾 <em></em><kbd>M</kbd> 地图 <em></em><kbd>?</kbd> 操作</div>
- <div id="touch" hidden>
-  <div id="joystick"><i></i></div>
-  <div id="mobileKeys"><button data-hold="ShiftLeft">快</button><button data-hold="KeyC" id="touchDown">降</button><button data-do="view">视角</button><button data-hold="Space" id="touchUp">跳</button></div>
- </div>
-</div>
-<div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="caption">
- <header><button id="back" data-do="back" data-icon="back" aria-label="上一级" hidden></button><h2 id="caption"></h2><span id="aside"></span><button id="mapTour" data-do="tour" hidden></button><button data-do="close" data-icon="close" aria-label="关闭"></button></header>
- <div id="body"></div>
- <div id="world" hidden>
-  <canvas id="chart" aria-label="校园与观山湖地图"></canvas>
-  <div id="tabs"><button data-do="campus">校园</button><button data-do="district">全域</button><button data-do="locate" data-icon="locate" aria-label="定位"></button></div>
-  <div id="zoom"><button data-do="zoomIn" data-icon="plus" aria-label="放大"></button><button data-do="zoomOut" data-icon="minus" aria-label="缩小"></button></div>
-  <div id="barScale"></div><span id="source">© OpenStreetMap contributors</span>
-  <div id="pin" hidden></div>
- </div>
-</div></div>
-<div id="loading">
- <div class="hills"></div>
- <main><small>贵阳　 /　 观山湖区</small><h1>漫游贵阳一中</h1>
- <p id="departure">从南明门出发</p></main>
- <footer><div><span id="step">正在打开离线游戏</span><span id="progress"></span></div><div id="track"><i id="bar"></i></div>
- <a id="guideFallback" hidden></a><button id="reload" hidden>重新加载</button></footer>
- <noscript>请在支持 JavaScript 的浏览器里打开本文件。</noscript>
-</div>
+{{SHELL}}
 <div id="credit" hidden>漫游贵阳一中    4.2
 创作与参考说明
 

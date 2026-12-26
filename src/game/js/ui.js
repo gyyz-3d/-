@@ -1,7 +1,5 @@
-function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+(glyphs[key]||glyphs.pin)+'"/></svg>'}
 const txt=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
 const clockAt=n=>[Math.floor(n/60),n%60].map(k=>String(k).padStart(2,'0')).join(':');
-const btn=(id,sym,text,cls='')=>'<button class="'+cls+'" data-do="'+id+'">'+(sym?icon(sym):'')+text+'</button>';
 const cardUrl={};
 function getCard(name){
  if(!cardUrl[name])cardUrl[name]=URL.createObjectURL(mapBlob(bytes('img'+name),'webp'));
@@ -11,24 +9,18 @@ const topics={menu:'漫游贵阳一中',light:'时间与天气',map:'漫游地�
 const shortcuts={KeyF:1,KeyV:2,KeyG:3,KeyY:4,KeyX:5,KeyU:6,KeyJ:7,KeyC:8,KeyT:9,KeyR:10};
 const sheetKeys={KeyM:'map',KeyN:'district',KeyZ:'cars',KeyI:'rooms',KeyL:'wings',Slash:'help'};
 const suitLabels=['','短袖校服','运动外套','校服套装'];
-const keyTable=[
- ['漫步与视角',['W A S D','前后左右移动'],['拖动鼠标','环顾四周'],['滚轮','拉近或拉远'],['Q E / ↑ ↓','左右转向或俯仰'],['Shift','跑步或加速'],['空格','跳跃、上浮或爬升'],['C','下潜、下降或开关车门'],['V','切换视角']],
- ['互动与出行',['F','靠近载具上车、拦停或下车'],['G','进入建筑、坐下或附近互动'],['Y','跟同学打招呼'],['X','喷气背包起飞或降落'],['J / U','切换人物或校服'],['Z','打开车库'],['R','回中心广场']],
- ['地图与画面',['M / N','打开地图或查看全域'],['I / L','室内场景或教学楼首层'],['T','切换时段'],['B','切换声音'],['P / H','拍照或隐藏界面'],['Esc / ?','菜单或操作指南']]
-];
 class GameUI{
  constructor(){
   this.panel='';this.stack=[];this.hide=false;this.hold=new Set();this.steer=[0,0];this.msg='';this.ends=0;
   this.started=performance.now();this.intro=true;this.touched=false;
   this.bind();this.mini=new MiniMap();this.atlas=new Atlas();
   $('hud').hidden=false;
-  for(let node of document.querySelectorAll('[data-icon]'))node.innerHTML=icon(node.dataset.icon);
   $('touch').hidden=!matchMedia('(pointer:coarse)').matches;
  }
  text(s,seconds=1.85){this.ends=performance.now()+seconds*1000;this.msg=s}
  reset(){this.hold.clear();this.steer=[0,0];this.look=null;$('joystick').firstElementChild.style.transform='';document.querySelectorAll('#mobileKeys button').forEach(x=>x.classList.remove('active'))}
  close(){
-  this.reset();this.panel='';this.stack=[];$('shade').hidden=true;
+  GamePanels.show(null);this.reset();this.panel='';this.stack=[];$('shade').hidden=true;
   if(!this.hide)$('hud').hidden=false;
   sound.pause(document.hidden);canvas.focus({preventScroll:true});
   this.intro=false;lastTime=performance.now();
@@ -50,7 +42,7 @@ class GameUI{
   txt('aside',mode==='menu'?'已暂停':mode==='map'?(matchMedia('(pointer:coarse)').matches?'再点一次图标前往':'点击图标前往'):(mode==='about'?'v4.2':''));
   $('world').hidden=mode!=='map';
   $('mapTour').hidden=mode!=='map'||!campusTour.web;
-  const el=$('body');el.scrollTop=0;el.innerHTML='';
+  const show=values=>GamePanels.show({mode,...values});
   if(mode==='menu'){
    const actions=[['map','map','地图'],['light','sun','时间与天气'],['rooms','home','室内场景'],['wings','school','教学楼首层'],['cars','car','校园车辆'],['person','profile','切换人物'],['suit','shirt','更换校服']];
    if(d[75]>=0)actions.push(['leave','leave','返回室外']);
@@ -58,30 +50,26 @@ class GameUI{
    else actions.push(['flight','fly',d[122]?'降落':'喷气背包']);
    actions.push(['sound',sound.mute?'mute':'sound',sound.mute?'开启声音':'关闭声音'],['help','key','操作指南']);
    if(campusTour.web)actions.push(['tour','pin',campusTour.label]);
-   el.innerHTML='<div class="grid">'+actions.map(t=>btn(...t)).join('')+'</div>'+btn('close','','继续漫游','wide')+'<div class="subline">'+btn('screen','screen',document.fullscreenElement?'退出全屏':'全屏')+btn('about','','场景与来源')+btn('reset','','回中心广场')+'</div>';
+   show({actions:actions.map(([id,key,label])=>[id,glyphs[key]||glyphs.pin,label]),fullscreen:!!document.fullscreenElement});
   }else if(mode==='tour'){
-   campusTour.show(el,d);
-   el.insertAdjacentHTML('beforeend',btn('close','',campusTour.en?'Continue exploring':'继续漫游','wide'));
+   show(campusTour.panel(d));
   }else if(mode==='map'){
+   GamePanels.show(null);
    this.atlas.jump(d[90]?'locate':'campus');
   }else if(mode==='light'){
-   let quality=['流畅','均衡','精细'],weather=['晴朗','雨后','下雨','多云'];
-   const row=(id,arr,k)=>'<div class="row">'+arr.map((s,i)=>btn(id+i,'',s,k===i?'on':'')).join('')+'</div>';
-   el.innerHTML='<div class="line">时间<span id="read">'+clockAt(d[135])+'</span></div><input type="range" aria-label="时间" min="0" max="1439" step="1" value="'+d[135]+'" id="hour"><div class="line">天气</div>'+row('weather',weather,d[73])+'<div class="line">画质</div>'+row('quality',quality,renderer.quality)+'<p>流畅模式会缩短小物件的显示距离，关闭实时阴影与平面倒影。均衡和精细模式适合取景。</p>'+btn('close','','回到场景','wide');
-   $('hour').oninput=e=>{const t=+e.target.value;txt('read',clockAt(t));this.action(14,t)};
+   show({hour:d[135],weather:d[73],quality:renderer.quality,setHour:n=>this.action(14,n),choose:name=>this.choose(name)});
   }else if(mode==='help'){
-   el.innerHTML=keyTable.map(([a,...entries])=>'<h3>'+a+'</h3>'+entries.map(([l,r])=>'<div class="key"><kbd>'+l+'</kbd><span>'+r+'</span></div>').join('')).join('')+
-   '<p>在湖里按住 C 下潜，按住空格上浮。骑车时空格刹车。自行车停在南明门两侧的雨棚，飞行器停在民族大联欢广场。触屏可用摇杆移动，拖动画面转向。</p>'+btn('close','','继续漫游','wide');
+   show({});
   }else if(mode==='about'){
-   el.innerHTML='<h3>漫游贵阳一中 · 网页版</h3><p>场景为艺术化重建。地图与游戏仅供漫游体验。</p><pre id="license"></pre>';txt('license',$('credit').textContent);
+   show({credits:$('credit').textContent});
   }else{
-   let cards='';const car=mode==='cars',room=mode==='rooms';
+   const cards=[],car=mode==='cars',room=mode==='rooms';
    for(let i=0;i<(car?3:9);i++){
     const picture=car?'car'+w.paintIndex(i):(room?'card':'cardwing')+i;
     const [title,sub]=car?['小米 YU7 · '+cstring(w.paintName(i)),['西教学楼','中教学楼','东教学楼'][i]+'　上车驾驶']:room?meta.rooms[i]:[['德忠楼','其毅楼','森璕楼'][Math.floor(i/3)],['北楼架空层','中楼自习室','南楼实验室'][i%3]];
-    cards+='<button data-do="slot'+i+'"><img alt="" src="'+getCard(picture)+'"><strong>'+title+'</strong><span>'+sub+'</span></button>';
+    cards.push({title,subtitle:sub,image:getCard(picture)});
    }
-   el.innerHTML='<div class="cards">'+cards+'</div>'+ (car?'<p>点击车辆即可上车。靠近路边的车按 F 也可以乘坐。</p>':'');
+   show({cards});
   }
  }
  back(){
@@ -109,7 +97,6 @@ class GameUI{
    let k=+v.at(-1);
    if(v.startsWith('quality')){renderer.fixed=true;renderer.quality=k;renderer.resolution=1;renderer.resize(true)}
    else this.action(15,k);
-   [...$('body').querySelector('button[data-do="'+v+'"]').parentNode.children].forEach((b,i)=>b.classList.toggle('on',i===k));
    return;
   }
   if(['campus','district','locate'].includes(v))return this.atlas.jump(v);
@@ -226,7 +213,7 @@ class GameUI{
   }
   $('intro').hidden=!this.intro||time-this.started>9200||!!msg;
   if(!$('touch').hidden){
-   txt('touchUp',alt||mode===4?'升':mode===1||mode===2?'刹车':'跳');txt('touchDown',mode===4?'潜':alt?'降':'门');
+   txt('touchUpLabel',alt||mode===4?'升':mode===1||mode===2?'刹车':'跳');txt('touchDownLabel',mode===4?'潜':alt?'降':'门');
    $('touchDown').hidden=!alt&&mode!==4&&mode!==1;
   }
   const dial=$('dial');dial.hidden=mode<1||mode>5;
