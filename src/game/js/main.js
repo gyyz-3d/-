@@ -1,3 +1,4 @@
+const campusTour = new CampusTour(/*TOUR_STOPS*/);
 function failed(e){
  running=false;sound?.pause(true);
  console.error(e?.stack||e);
@@ -59,14 +60,16 @@ async function boot(){
  await Promise.all([texturePack(),geography()]);await linked();
  status(.94,'进入校园');await yields();
  renderer=new Landscape();/*SETUP*/
- sound=new Soundscape();makePoints();
+ sound=new Soundscape();makePoints();campusTour.start();
  w.advance(.016,0,0,0,0,0);w.snapshot(Math.max(1,innerWidth)/Math.max(1,innerHeight),.016);
  await sectors(frame());renderer.paint(frame());submit();
  status(.98,'绘制第一帧');
  while(pending()&&!gl.isContextLost())await new Promise(resolve=>setTimeout(resolve,12));
  if(gl.isContextLost())return;
  const error=gl.getError();if(error)throw Error('图形初始化失败 ('+error+')');
- ui=new GameUI();ui.render(frame(),performance.now());
+ ui=new GameUI();
+ if(campusTour.warning)ui.text(campusTour.warning,5);
+ ui.render(frame(),performance.now());
  lastTime=performance.now();running=true;
  $('loading').hidden=true;document.documentElement.dataset.ready='yes';
  /*PLAY*/requestAnimationFrame(run);

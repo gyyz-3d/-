@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "landmarks": [
+    {
+      "id": "entrance",
+      "zh": "中心广场",
+      "en": "Central Square"
+    },
+    {
+      "id": "nanming",
+      "zh": "南明门",
+      "en": "Nanming Gate"
+    },
+    {
+      "id": "library",
+      "zh": "图书馆",
+      "en": "Library"
+    },
+    {
+      "id": "lake",
+      "zh": "丫丫湖光",
+      "en": "Reflections on Yaya Lake"
+    }
+  ]
+}

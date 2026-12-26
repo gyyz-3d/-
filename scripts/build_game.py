@@ -2,6 +2,7 @@
 from base64 import b64encode
 from pathlib import Path
 import hashlib
+import json
 import re
 import sys
 
@@ -10,7 +11,7 @@ SRC = ROOT / "src/game"
 ASSETS = SRC / "assets"
 OUTPUT = ROOT / "dist/index.html"
 # These files share one classic script scope. Preserve execution order.
-SCRIPTS = ("engine", "resources", "renderer", "audio", "map", "ui", "main")
+SCRIPTS = ("engine", "resources", "renderer", "audio", "map", "ui", "tour", "main")
 
 
 def inject(template, marker, content):
@@ -39,6 +40,12 @@ def build():
     css = inject((SRC / "style.css").read_bytes(), b"{{HILLS}}",
                  b64encode((ASSETS / "images/hills.webp").read_bytes()))
     js = b"".join((SRC / f"js/{name}.js").read_bytes() for name in SCRIPTS)
+    catalog = json.loads((SRC / "tour-v1.json").read_text(encoding="utf-8"))
+    ids = [entry["id"] for entry in catalog["landmarks"]]
+    if catalog["version"] != 1 or len(ids) != len(set(ids)) or not all(
+            re.fullmatch(r"[a-z][a-z0-9-]*", key) for key in ids):
+        raise ValueError("Invalid tour catalog")
+    js = inject(js, b"/*TOUR_STOPS*/", json.dumps(catalog["landmarks"]).encode())
     if b"</script" in js.lower() or b"</style" in css.lower():
         raise ValueError("Unexpected inline closing tag")
     html = inject(html, b"{{CSS}}", css)
@@ -46,6 +53,9 @@ def build():
     html = inject(html, b"{{ASSETS}}", b"\n".join(pack_assets()))
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_bytes(html)
+    support = {"version": catalog["version"], "landmarks": ids}
+    (OUTPUT.parent / "game-support.json").write_text(
+        json.dumps(support, indent=2) + "\n", encoding="utf-8")
     print(f"Build {version}  {hashlib.sha256(html).hexdigest()}  {OUTPUT}")
 
 

@@ -36,6 +36,7 @@ class GameUI{
  action(id,value=0){
   this.intro=false;
   if(!w.action(id,value)){this.text('请等上下车动作完成');return}
+  if(id===20||id===10)campusTour.selected=id===20?value:0;
   if(this.panel&&id!==14&&id!==15)this.close();
   else if(!this.panel&&id!==14&&id!==15){$('action').hidden=true}
  }
@@ -55,7 +56,11 @@ class GameUI{
    else if([1,2,3].includes(d[84]))actions.push(['vehicle','leave',d[84]===3?'着陆离舱':'停车下车']);
    else actions.push(['flight','fly',d[122]?'降落':'喷气背包']);
    actions.push(['sound',sound.mute?'mute':'sound',sound.mute?'开启声音':'关闭声音'],['help','key','操作指南']);
+   if(campusTour.web)actions.push(['tour','pin',campusTour.label]);
    el.innerHTML='<div class="grid">'+actions.map(t=>btn(...t)).join('')+'</div>'+btn('close','','继续漫游','wide')+'<div class="subline">'+btn('screen','screen',document.fullscreenElement?'退出全屏':'全屏')+btn('about','','场景与来源')+btn('reset','','回中心广场')+'</div>';
+  }else if(mode==='tour'){
+   campusTour.show(el,d);
+   el.insertAdjacentHTML('beforeend',btn('close','',campusTour.en?'Continue exploring':'继续漫游','wide'));
   }else if(mode==='map'){
    this.atlas.jump(d[90]?'locate':'campus');
   }else if(mode==='light'){

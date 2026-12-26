@@ -105,3 +105,20 @@ input[type=range]{width:100%;cursor:pointer;accent-color:var(--mint)}
 @media(max-width:600px){#period,#aside{display:none}#day{padding:0 10px}.cards{grid-template-columns:repeat(2,1fr)}#sheet header{gap:9px}.grid button{font-size:13px;min-height:46px}.grid{gap:8px}#barScale{bottom:46px;font-size:10px}#where{max-width:40vw}#dial small{gap:5px}#dial{bottom:125px}.subline{font-size:12px;gap:10px}#tabs{top:11px;left:11px}#toast{top:24%}.row button{font-size:13px}.key span{font-size:12px}#action kbd{display:none}}
 @media(max-height:500px){#compass{width:82px}#joystick{left:0;bottom:0;scale:.83;transform-origin:bottom left}.grid button{min-height:40px}.wide{min-height:42px;padding:8px;margin-top:8px}.subline{margin-top:8px}.grid{gap:6px}#dial{bottom:111px}#where{max-height:53px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* The existing location plate opens the paused tour card. */
+#where{justify-content:start;text-align:left;max-height:none}
+#where:disabled{pointer-events:none}
+#guideLabel,#guideFallback{color:var(--mint);font-weight:600;font-size:13px}
+#guideFallback{display:inline-block;margin:14px 16px 0 0}
+#sheet[data-mode="tour"] header [data-do="close"]{margin-left:auto}
+@media(pointer:coarse){#where:enabled ~ #compass{top:84px}}
+@media(pointer:coarse) and (min-width:851px) and (min-height:541px){#where:enabled ~ #compass{top:124px}}
+@media(max-height:500px){#where:enabled #region{display:none}#where:enabled ~ #compass{top:62px}}
+@media(max-width:360px){#where:enabled ~ .cluster #weather{display:none}}
+.tour-links{display:grid;gap:9px}
+.tour-links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:10px 14px;background:var(--card);color:var(--paper);border-radius:12px;text-decoration:none}
+.tour-links a:hover,.tour-links a:focus-visible{box-shadow:inset 0 0 0 2px var(--mint)}
+.tour-links span{max-width:55%;color:var(--mint);text-align:right;font-size:14px}
+.tour-links p{margin:0;padding:0 0 6px}
+@media(max-width:600px),(max-height:500px){#guideLabel{font-size:11px}}

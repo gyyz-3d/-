@@ -10,7 +10,7 @@
 <body>
 <canvas id="game" tabindex="0" aria-label="漫游贵阳一中三维场景"></canvas>
 <div id="hud" hidden>
- <div id="where" class="plate"><small id="region"></small><strong id="place"></strong></div>
+ <button id="where" class="plate" data-do="tour" disabled><small id="region"></small><strong id="place"></strong><span id="guideLabel" hidden></span></button>
  <div class="cluster"><button class="plate" id="day" data-do="light" aria-label="时间与天气"><time id="watch"></time><b id="period"></b><span id="weather"></span></button>
  <button class="round plate" data-do="photo" data-icon="camera" aria-label="拍照 P" title="拍照　P"></button><button class="round plate" data-do="menu" data-icon="menu" aria-label="菜单 Esc" title="菜单　Esc"></button></div>
  <button id="compass" class="plate" data-do="map" aria-label="地图 M" title="打开地图　M"><canvas id="mini"></canvas><small>N</small></button>
@@ -38,9 +38,9 @@
 <div id="loading">
  <div class="hills"></div>
  <main><small>贵阳　 /　 观山湖区</small><h1>漫游贵阳一中</h1>
- <p>从南明门出发</p></main>
+ <p id="departure">从南明门出发</p></main>
  <footer><div><span id="step">正在打开离线游戏</span><span id="progress"></span></div><div id="track"><i id="bar"></i></div>
- <button id="reload" hidden>重新加载</button></footer>
+ <a id="guideFallback" hidden></a><button id="reload" hidden>重新加载</button></footer>
  <noscript>请在支持 JavaScript 的浏览器里打开本文件。</noscript>
 </div>
 <div id="credit" hidden>漫游贵阳一中    4.2
