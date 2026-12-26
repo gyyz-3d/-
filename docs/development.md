@@ -1,12 +1,21 @@
 # 本地开发
 
-游戏和展示页分别在 `src/game/` 和 `src/viewer/` 中维护。各自的 index.html 保留结构和占位符，style.css 管理样式。修改后运行对应的构建命令并刷新浏览器。
+## 游戏界面
+
+先按 README 安装环境。运行 `pixi run check` 检查 TypeScript、Deno lint、ESLint 和格式，再运行 `pixi run verify` 构建并校验两个页面。使用 `pixi run browser` 安装 Chromium，运行 `pixi run test-ui` 在断网的桌面和模拟触屏环境检查菜单、画质、时间、天气、场景缩略图和按键。可设置 `UI_SHOTS` 为截图输出目录。
+
+- `frontend/app/page.tsx` 定义画布、加载页、常驻控件和地图。Next.js 静态导出后，`scripts/build_game.py` 提取唯一的 game-shell 和有序样式表。保留画布和引擎使用的元素 ID。修改 Next.js 版本后检查导出结构。
+- `frontend/src/panels.tsx` 通过 React 管理暂停面板，接收 `GamePanels.show` 的数据，使用 data-do 交给引擎处理动作。时间滑块和分段选择直接调用传入的回调。关闭面板时清空 React 子树，地图和游戏画布不重建。
+- `frontend/app/base.css` 加载 Astryx 与 StyleX 样式。校色主题源与生成的 CSS 和主页同路径维护，跟随系统或同源的 campus-theme 偏好。更新时一并同步两份主题文件。离线使用系统字体。触摸区域、画布尺寸和安全边距由 `src/game/style.css` 控制。
+- `frontend/bundle.mjs` 单独打包交互组件。最终只分发 `dist/` 下的成品。不要分发中间目录 `frontend/out/`，无需 Next.js 运行服务。更换构建环境后要重新核对游戏清单与主页固定摘要。
+
+## 引擎和展示页
 
 游戏的 JS 文件共享作用域。执行顺序见 scripts/build_game.py 的 SCRIPTS。engine 负责 WASM 接口，resources 加载资源，renderer 渲染场景，audio 管理声音，map 和 ui 绘制地图与界面，tour 处理观山湖导览定位与返回，main 启动主循环。
 
 展示页来自压缩后的脚本。vendor.js 与 main.js 共享同一个闭包，构建时按顺序拼接。两段不能作为独立模块加载。原工程的变量名和模块边界无法完整恢复。
 
-安装 Node.js 后运行 `python3 scripts/verify.py`，构建两个页面，检查内联脚本语法、模型文件头、压缩数据和 WASM。推送 dev-lintao 和创建 PR 时也会执行这些检查。修改交互后还应在支持 WebGL 2 的浏览器中测试。
+运行 `pixi run verify`，构建两个页面，检查内联脚本语法、模型文件头、压缩数据和 WASM。推送 dev-lintao 和创建 PR 时也会执行这些检查。修改交互后还应在支持 WebGL 2 的浏览器中测试。
 
 ## 观山湖导览互通
 
@@ -23,4 +32,4 @@
 
 - 从带地标的地址进入，首个可见帧应为对应站点的第一人称视角。走动或地图传送后，「查看此处导览」使用当前位置，「回到出发地」仍使用地址中的站点，「导览全景」清除地标。继续漫游保留当前状态。
 - 刷新或修改地址片段会按地址重新启动。清空片段恢复默认出生点与视角，不再显示出发地。无效地标或语言使用默认位置并提示打开地图。前进后退遵循浏览器历史，浏览器可能恢复缓存页面，重新载入则按网址初始化。离开页面不写入存档。
-- 用 `python3 scripts/verify.py` 校验两个单文件及真实地图传送、图书馆与百年之娇之间的歧义、校外和室内回退。在网站仓库按 `frontend/src/scenes/SPEC.md` 运行跨仓测试。断网打开本仓的 `dist/index.html` 应仍能操作，在线导览按钮隐藏。
+- 用 `pixi run verify` 校验两个单文件及真实地图传送、图书馆与百年之娇之间的歧义、校外和室内回退。在网站仓库按 `frontend/src/scenes/SPEC.md` 运行跨仓测试。断网打开本仓的 `dist/index.html` 应仍能操作，在线导览按钮隐藏。

@@ -10,13 +10,13 @@
 
 ## 本地构建
 
-在仓库根目录使用 Python 3.9 或更高版本构建，无需安装第三方 Python 包。
+安装 Pixi 和 Node.js，在仓库根目录运行 `pixi install --locked`、`pixi run setup`。两份成品都可单独离线打开。
 
 | 页面 | 构建命令 | 输出文件 |
 | --- | --- | --- |
-| 漫游贵阳一中 | `python3 scripts/build_game.py` | `dist/index.html` |
-| 三维校园展示 | `python3 scripts/build_viewer.py` | `dist/model/index.html` |
+| 漫游贵阳一中 | `pixi run build` | `dist/index.html` |
+| 三维校园展示 | `pixi run python scripts/build_viewer.py` | `dist/model/index.html` |
 
-请直接编辑 `src/` 下的文件。重新构建会覆盖对应的输出文件。
+游戏界面在 `frontend/`，游戏引擎与展示页在 `src/`。重新构建会覆盖对应的输出文件。
 
 [开发指南](docs/development.md) · [资源与模型](docs/assets.md) · [发布流程](docs/release.md)
