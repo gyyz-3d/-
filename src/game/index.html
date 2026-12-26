@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d2831"><meta name="description" content="漫游贵阳一中 · 从校园到观山湖，步行、骑车、驾车和飞行。离线 3D 游戏。">
+<meta name="game-build" content="4208">
+<title>漫游贵阳一中</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23132f38' width='32' height='32' rx='8'/%3E%3Cpath fill='%238de6ce' d='M16 4L2 12v2h28v-2ZM5 15h4v10h-4zM14 15h4v10h-4zM23 15h4v10h-4zM3 26h26v2H3z'/%3E%3C/svg%3E">
+<style>{{CSS}}</style></head>
+<body>
+<canvas id="game" tabindex="0" aria-label="漫游贵阳一中三维场景"></canvas>
+<div id="hud" hidden>
+ <div id="where" class="plate"><small id="region"></small><strong id="place"></strong></div>
+ <div class="cluster"><button class="plate" id="day" data-do="light" aria-label="时间与天气"><time id="watch"></time><b id="period"></b><span id="weather"></span></button>
+ <button class="round plate" data-do="photo" data-icon="camera" aria-label="拍照 P" title="拍照　P"></button><button class="round plate" data-do="menu" data-icon="menu" aria-label="菜单 Esc" title="菜单　Esc"></button></div>
+ <button id="compass" class="plate" data-do="map" aria-label="地图 M" title="打开地图　M"><canvas id="mini"></canvas><small>N</small></button>
+ <div id="dial" class="plate" hidden></div>
+ <div id="toast" class="plate" aria-live="polite" hidden></div>
+ <div id="chat" class="plate" hidden></div>
+ <button class="plate" id="action" hidden></button>
+ <div id="intro" class="plate"><kbd>W A S D</kbd> 移动 <em></em> 拖动环顾 <em></em><kbd>M</kbd> 地图 <em></em><kbd>?</kbd> 操作</div>
+ <div id="touch" hidden>
+  <div id="joystick"><i></i></div>
+  <div id="mobileKeys"><button data-hold="ShiftLeft">快</button><button data-hold="KeyC" id="touchDown">降</button><button data-do="view">视角</button><button data-hold="Space" id="touchUp">跳</button></div>
+ </div>
+</div>
+<div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="caption">
+ <header><button id="back" data-do="back" data-icon="back" aria-label="上一级" hidden></button><h2 id="caption"></h2><span id="aside"></span><button data-do="close" data-icon="close" aria-label="关闭"></button></header>
+ <div id="body"></div>
+ <div id="world" hidden>
+  <canvas id="chart" aria-label="校园与观山湖地图"></canvas>
+  <div id="tabs"><button data-do="campus">校园</button><button data-do="district">全域</button><button data-do="locate" data-icon="locate" aria-label="定位"></button></div>
+  <div id="zoom"><button data-do="zoomIn" data-icon="plus" aria-label="放大"></button><button data-do="zoomOut" data-icon="minus" aria-label="缩小"></button></div>
+  <div id="barScale"></div><span id="source">© OpenStreetMap contributors</span>
+  <div id="pin" hidden></div>
+ </div>
+</div></div>
+<div id="loading">
+ <div class="hills"></div>
+ <main><small>贵阳　 /　 观山湖区</small><h1>漫游贵阳一中</h1>
+ <p>从南明门出发</p></main>
+ <footer><div><span id="step">正在打开离线游戏</span><span id="progress"></span></div><div id="track"><i id="bar"></i></div>
+ <button id="reload" hidden>重新加载</button></footer>
+ <noscript>请在支持 JavaScript 的浏览器里打开本文件。</noscript>
+</div>
+<div id="credit" hidden>漫游贵阳一中    4.2
+创作与参考说明
+
+本作是个人校园回忆项目，人物和动画为原创的风格化三维形象。不同年份的照片和视频中存在校舍、校服和场馆布置的差异。本作综合这些时期的特征，没有对应某个精确日期。场景供游戏漫游，不适合作为校方导览、现状测绘或建筑图纸。
+
+场景依据
+
+校内道路、教学楼组团、两处田径场、音乐厅、体育馆、图书馆、湖面及主要外墙继承自本项目的 Blender 与 GLB 版本。校名保留为「貴陽第一中学」六个字。使用已提供的航拍.MP4 和三组 720 云全景作为外观依据。
+https://www.720yun.com/vr/5d4jtpevtu0
+https://www.720yun.com/vr/608jz5eauu3
+https://www.720yun.com/t/ba323xOfmyi
+
+主要影像参考为本地文件 393965894-1-208.mp4 。约 00:25–00:29 的大田径场和天际线、00:37–00:46 的食堂与公寓、00:49–01:14 的白脚橘猫、02:40–02:53 的乳品冷柜、02:56–03:14 的垂藤和玻璃连廊、03:34 的校徽、03:45 的叠石水景以及 03:52–04:18 的苾园月洞门和石桌用于确定外形、材质与色彩。原片未内置。
+
+第三食堂的蓝边桌椅、洗手槽、取餐窗口、教室与校服，参考《论贵阳一中学生如何在第五节课下课后吃到美味的三食堂烫菜》开头、4 分钟前后和 5 分 37 秒附近。
+https://www.bilibili.com/video/BV19pPNeTEra/
+
+宿舍、校服拼色、阅读与文具区，参考《第一人称带你看贵阳一中住校生的一天》开头、3 分 05 秒、5 分 07 秒及 12 分 37 秒之后的片段。寝室的六个床位、书桌和卫浴作代表性复原。
+https://www.bilibili.com/video/BV1EV411r74y/
+https://www.qinxue100.com/news/jy/201710/36952.html
+https://www.sohu.com/a/570296249_121123829
+
+校服、科创教室与体育馆以公开的校园照片为补充。音乐厅采用较新的红色座位和木饰面，参考 2018 年报告会和 2024 年研讨会。
+https://www.sohu.com/a/1044849648_121123829
+https://www.sohu.com/a/154775194_727130
+https://www.sohu.com/a/259466061_727130
+https://www.sohu.com/a/769133552_121123829
+
+校外天桥参照公开报道中的 54 米长、4 米宽、四条梯道和现场照片。黔灵山路、金阳大道以及万象汇、悦府、松景阁、景怡苑等地块参考已有地图资料。范围之外的楼栋、店铺、车流、绿化和景观经过概括。天桥只开放步行梯，电梯为造型。
+https://gz.people.com.cn/n2/2024/1108/c361324-41035716.html
+https://gz.people.com.cn/n2/2025/0109/c361324-41102932.html
+
+第四版的复原取舍
+
+南明门校名石为金色「貴陽第一中学」，逸群楼顶保留相同六字的红色字形，并依委托者说明在右下角补小字「启功」。公开远景仅用于对照校名下方的小字位置，细部笔迹按近似字形制作。未能取得大疆「去哪拍」的校区相册。
+https://www.sohu.com/a/1044849648_121123829
+https://www.zs114.cn/ugysdyzx/photo/
+
+东区扩建依据用户提供的两张图片（施工期位置照片、建成效果图）。按蓝色跑道以东、两排篮球场旁的相互位置，恢复北翼转角与错进退的建筑群。外观取效果图中的圆角砖红栏板、浅色线脚、竖向格栅、架空柱、垂藤和临场台阶。后立面、室内阅览室、四层高度、楼梯、结构、树丛和林后住宅天际线为游戏推估。未将施工设施放入竣工场景。
+
+参考和改编自 gyyz-3d/gyyz-3d.github.io 仓库的观山湖校区资料及几何构造。版本为 fee2cd0d94628dd414c3ec78c37072e53691d10c。使用范围包括果实喷泉与小桥、书形石刻、图书馆前银带雕塑、书院正厅与铜像、湖岸长尾雕塑、教学楼名、校史浮雕、模范门以及国际部题字。采用本项目的地形和建筑体系进行重定位，调整尺寸、色彩和材质，增加可行走表面和碰撞。仓库列出的低置信度细节按示意处理。
+https://github.com/gyyz-3d/gyyz-3d.github.io/tree/fee2cd0d94628dd414c3ec78c37072e53691d10c
+https://github.com/gyyz-3d/gyyz-3d.github.io/blob/fee2cd0d94628dd414c3ec78c37072e53691d10c/docs/guanshanhu/references.md
+Copyright (c) 2026 贵阳市第一中学
+MIT + NO CLAUDE License (MITNC-1.0)，LicenseRef-MITNC-1.0。完整许可为随附的 gyyz-3d-LICENSE.txt 或《第三方许可》。复制或再发行涉及该仓库的内容时需一并保留许可全文，包括其中第 2 节的要求。
+
+国际部内院题字根据用户更正移至南侧中庭，两排金字分别位于最上方一排窗的上方及上两排窗之间。门廊的双语部名独立保留。楼梯间尺度、题字大小和英文采用参考仓库的示意方案。
+
+中心行政楼为逸群楼，三个教学组团自西向东为德忠楼、其毅楼、森璕楼。教学楼题名墙的高度和方向、校史墙六幅浮雕的构图、雕塑的局部造型和落位，以及部分门楼、国际部墙面小号英文均有推测。公寓编号只在游戏导览中提供。其他路边标识、图书只作游戏布景。三栋教学楼的南楼首层采用与楼上相同的红砖和分格窗。实验室入口在内庭侧，临路侧为连续外墙。
+
+九类室内场景共设 22 个可步行进出的常规门洞。东区的架空层、外廊和阅览室另外建在连续校园中。三栋教学楼开放代表性楼翼。其毅楼与森璕楼之间维持第三版连廊的玻璃、展板、廊内台阶和桥身，取消两端独立的室外梯。室内按五层互通设计，外观仍保留原来的三段玻璃桥身，二者为分区展示。不同楼层的内部格局与多栋宿舍有复用，走廊、课室、门位、标高和家具布局含推定成分。美术教室按用户说明移到科技楼楼上，游戏设在科创教室上一层。
+
+人行道上的路人穿便装，校园内同学穿校服。角色模型、交互和声音为游戏设计。打招呼使用本机能提供的中文语音合成，关闭声音仍可看对话气泡。校园时间每 600 秒循环一次，日照、灯光和窗光均为艺术模拟。
+车辆可自由驾驶，车色、车牌图案、仪表和声音为原创，主干道车流只作动景。驾驶座的三面镜子取自同一个实时后视相机。飞行视角与高度只适用于游戏，和现实飞行位置、航线、空域或限高无关。
+
+资产与署名
+
+日间环境光使用 Greg Zaal 和 Jarod Guest 的 Kloppenheim 05 (Pure Sky)，由 Poly Haven 按 CC0 许可发布。游戏中重建的是校园，借用的天空不代表贵阳实拍天气。
+https://polyhaven.com/a/kloppenheim_05_puresky
+https://creativecommons.org/publicdomain/zero/1.0/
+
+地图数据 © OpenStreetMap contributors。地理数据许可为 ODbL 1.0。高程以 Copernicus DEM 为参考。
+
+4.1 观山湖街区
+
+在校园地图外新增林城东路、数博大道长岭北路与长岭南路、黔灵山路、金阳南路与金阳北路围成的片区。观山东路从中间穿过，观山大桥连接两岸。游戏将校门前路段与旧模型的高程和方向对齐，使用分层的道路、桥下空间及湖面。路口、桥头、停车场、天桥和坡道按可驾驶、可步行条件重做。公园外街区以外观为主。楼栋的部分层数、外立面、周边楼群、灯光、绿化和少量连接线由程序生成。公园中建筑的外形、栈道衔接、地铁入口及活动广场的灯饰根据资料和艺术设计推定。湖区、广场、会展中心的标注及游戏内转向指引仅供游戏使用。
+
+使用 Geofabrik 贵州省地图数据。地图数据 © OpenStreetMap contributors，ODbL 1.0。随应用 Resources/maps 文件夹提供本次用到的地图摘录、投影转换说明和道路修整规则。
+https://www.openstreetmap.org/copyright
+https://download.geofabrik.de/asia/china/guizhou/
+https://opendatacommons.org/licenses/odbl/1-0/
+高程参考 Copernicus DEM 30 m，校门及临湖场地另行平整。
+https://doi.org/10.5270/ESA-c5d3d65
+
+公园绿道、南北湖、亭子、广场、雕塑、灯会和会展中心参考
+https://www.thepaper.cn/newsDetail_forward_23507529
+https://www.gzstv.com/a/feaaff310a5a4c0fab4b0e66b4bb1385
+https://gy.bendibao.com/tour/2016819/39107.shtm
+https://news.sina.cn/sa/2010-12-10/detail-ikftpnny4403911.d.html?wm=3049_0015
+https://www.gzstv.com/a/41b4178554f243e1a51e09cfa6ff2573
+https://www.ly-jz.com/main/detail-tabid-14-aid-24.html
+
+4.2 校园和街区
+
+旗帜、校服、架空层、玻璃沙盘、用心雕塑以及门前的建筑参考委托者提供的照片。场地与建筑尺度按图像估算。校内外车辆统一使用委托者提供的小米 YU7 模型，重新制作活动车门、方向盘、仪表显示和声效。车辆动态经过游戏化调整。
+学生造型根据照片中的穿着、发型和体态手工建模。丫丫湖和观山湖的水下地形、深度和水流为游戏模拟。自行车可在校门两侧的雨棚下取用。
+万象汇和观山湖街区的夜景、建筑外观参考航拍、全景和设计照片。街区玻璃幕墙、灯光与局部室内空间为游戏化还原。
+https://www.720yun.com/t/630jtz4urm3?scene_id=14242956
+https://www.720yun.com/vr/966j5ghfzf2
+https://www.720yun.com/vr/4e2259sdm16
+https://www.720yun.com/vr/b07j55tOvv2
+https://www.ph-alpha.com/project-detail.php?id=46&amp;lang=zh
+万象汇主入口与招牌、灯箱参照委托者提供的建筑实景图、PHA 湃昂项目照片及《商场神游 #7 贵阳万象汇》的公开视频画面。商铺与广告依照拍摄时的可见内容还原，部分位置、细节与通行路径经过游戏化处理。
+https://www.bilibili.com/video/BV1sv4y187WD/
+
+广场飞行器采用委托者提供的 3DHaupt 模型 Rigged_Modular UFO 2.82a.blend，游戏中调整了显示比例及装配。
+
+会展片区、观山湖坝和金融城周边的路网、停车位与建筑体量对照了 Esri World Imagery。公开影像仅作位置比对，游戏离线运行，不包含卫星影像。部分建筑、悦然时光与 CC PARK 的景观及地下空间按公开资料与照片推定，楼层连接、商铺及出入口经简化。
+https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer
+https://cwcg.cscec.com/xwzx/xjyw/201906/2937395.html
+https://www.ty-archdesign.com/h-nd-624.html
+https://www.jiemian.com/article/5746614.html
+https://www.sohu.com/a/350024269_100255984
+
+校园外观根据全景、航拍和公开地理资料近似重建。东区扩建根据远景推估。地图数据 © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright • Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. https://doi.org/10.5270/ESA-c5d3d65
+
+
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 贵阳市第一中学
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the &quot;Work&quot;),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) &quot;Excluded Party&quot; means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC (&quot;Affiliate&quot;, where &quot;control&quot; means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party&#x27;s rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+</div>
+{{ASSETS}}
+
+<script>{{JS}}</script>
+</body></html>
