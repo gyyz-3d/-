@@ -1,3 +1,8 @@
 /dist/
 __pycache__/
 /*.glb
+.pixi/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/*.tsbuildinfo

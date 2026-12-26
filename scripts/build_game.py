@@ -1,9 +1,10 @@
-"""Build the offline game without external dependencies."""
+"""Build the offline game with a self-contained React interface."""
 from base64 import b64encode
 from pathlib import Path
 import hashlib
 import json
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,12 +35,28 @@ def pack_assets():
                path.stem.encode() + b'">' + b64encode(data) + b'</script>')
 
 
+def frontend():
+    project = ROOT / "frontend"
+    subprocess.run(["deno", "task", "build"], cwd=project, check=True)
+    out = project / "out"
+    page = (out / "index.html").read_bytes()
+    # Keep the pre-rendered canvas and HUD. The Next router is never shipped.
+    shell, = re.findall(rb'<article id="game-shell">.*?</article>', page, re.S)
+    styles = re.findall(rb'<link rel="stylesheet" href="/(_next/static/[^"]+\.css)"', page)
+    css = b"\n".join((out / name.decode()).read_bytes() for name in styles)
+    if not css or b"url(" in css or b"<script" in shell or b"/_next/" in shell:
+        raise ValueError("Game UI must be self contained")
+    return shell, css, (out / "panels.js").read_bytes()
+
+
 def build():
+    shell, theme, panels = frontend()
     html = (SRC / "index.html").read_bytes()
+    html = inject(html, b"{{SHELL}}", shell)
     version = re.search(rb'<meta name="game-build" content="([0-9]+)">', html)[1].decode()
-    css = inject((SRC / "style.css").read_bytes(), b"{{HILLS}}",
+    css = theme + b"\n" + inject((SRC / "style.css").read_bytes(), b"{{HILLS}}",
                  b64encode((ASSETS / "images/hills.webp").read_bytes()))
-    js = b"".join((SRC / f"js/{name}.js").read_bytes() for name in SCRIPTS)
+    js = b"'use strict';\n" + panels + b"\n" + b"".join((SRC / f"js/{name}.js").read_bytes() for name in SCRIPTS)
     catalog = json.loads((SRC / "tour-v1.json").read_text(encoding="utf-8"))
     ids = [entry["id"] for entry in catalog["landmarks"]]
     if catalog["version"] != 1 or len(ids) != len(set(ids)) or not all(

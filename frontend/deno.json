@@ -1,0 +1,49 @@
+{
+  "compilerOptions": {
+    "lib": [
+      "deno.window",
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ]
+  },
+  "nodeModulesDir": "manual",
+  "unstable": [
+    "sloppy-imports",
+    "bundle"
+  ],
+  "exclude": [
+    ".next",
+    "out",
+    "build"
+  ],
+  "fmt": {
+    "exclude": [
+      "src/themes/site/site.*",
+      "next-env.d.ts",
+      "public",
+      "**/*.svg",
+      "**/*.md",
+      "**/*.css"
+    ]
+  },
+  "tasks": {
+    "build": "deno run -A npm:next build && deno run -A bundle.mjs",
+    "typecheck": "deno run -A npm:typescript/tsc --noEmit",
+    "lint": "deno lint && deno run -A npm:eslint ."
+  },
+  "lint": {
+    "exclude": [
+      "src/themes/site/site.*",
+      "next-env.d.ts"
+    ],
+    "rules": {
+      "exclude": [
+        "no-sloppy-imports",
+        "no-window",
+        "no-window-prefix",
+        "require-await"
+      ]
+    }
+  }
+}
