@@ -4,14 +4,16 @@ on:
   push:
     branches: [main]
     paths:
-      - '漫游贵阳一中.html'
-      - '.github/workflows/game-pages.yml'
+      - 'src/**'
+      - 'scripts/**'
+      - '.gitattributes'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: game-pages
+  group: game-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,32 +27,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /.gitattributes
-            /漫游贵阳一中.html
+            src
+            scripts
 
-      - name: 校验游戏网页并设为首页
-        shell: bash
-        run: |
-          set -euo pipefail
-          game='漫游贵阳一中.html'
-          test -f "$game" && test ! -L "$game" || exit 1
-          # 若以后网页也使用 LFS，只下载网页，跳过安装包。
-          if head -c 128 "$game" | grep -q '^version https://git-lfs.github.com/spec/v1'; then
-            git lfs pull --include="$game" --exclude=""
-          fi
-          head -c 8192 "$game" | grep -aiE '<html([[:space:]>])' >/dev/null
-          tail -c 8192 "$game" | grep -aiE '</html[[:space:]]*>' >/dev/null
-          mkdir _site
-          cp "$game" _site/index.html
-          sha256sum _site/index.html
-
+      - run: python3 scripts/verify.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: _site
+          path: dist
+        if: github.ref == 'refs/heads/main'
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15

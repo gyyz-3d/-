@@ -1,0 +1,34 @@
+name: 发布离线版
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+
+      - name: 构建并校验版本
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 scripts/verify.py "$TAG"
+          cp dist/index.html "gyyz-game-$TAG.html"
+          cp dist/model/index.html "gyyz-viewer-$TAG.html"
+          sha256sum "gyyz-game-$TAG.html" "gyyz-viewer-$TAG.html" > SHA256SUMS.txt
+      - name: 创建 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" "gyyz-game-$TAG.html" "gyyz-viewer-$TAG.html" SHA256SUMS.txt \
+            --verify-tag --title "漫游贵阳一中 · $TAG" --notes-file dist/release-notes.md
