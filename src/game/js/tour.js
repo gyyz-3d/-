@@ -58,6 +58,7 @@ class CampusTour {
     link.textContent = this.en ? 'Back to campus tour' : '返回校园导览';
     link.hidden = false;
     topics.tour = this.label;
+    txt('mapTour', this.label);
     txt('guideLabel', this.label + ' ›');
     $('guideLabel').hidden = false;
     $('where').disabled = false;
@@ -120,7 +121,11 @@ class CampusTour {
     }
     if (origin) add(this.en ? 'Back to start' : '回到出发地', origin);
     add(this.en ? 'Campus overview' : '导览全景');
-    nav.append(warning);
+    const note = document.createElement('p');
+    note.textContent = this.en
+      ? 'Leaving the game discards your progress. Continue exploring to keep your current position.'
+      : '离开游戏后，漫游进度不会保存。选择「继续漫游」可留在当前位置。';
+    nav.append(note, warning);
     container.append(nav);
     nav.querySelector('a').focus({ preventScroll: true });
   }

@@ -53,7 +53,8 @@ def build():
     html = inject(html, b"{{ASSETS}}", b"\n".join(pack_assets()))
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_bytes(html)
-    support = {"version": catalog["version"], "landmarks": ids}
+    support = {"version": catalog["version"], "landmarks": ids,
+               "bytes": len(html), "sha256": hashlib.sha256(html).hexdigest()}
     (OUTPUT.parent / "game-support.json").write_text(
         json.dumps(support, indent=2) + "\n", encoding="utf-8")
     print(f"Build {version}  {hashlib.sha256(html).hexdigest()}  {OUTPUT}")

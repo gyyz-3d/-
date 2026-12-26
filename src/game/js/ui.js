@@ -49,6 +49,7 @@ class GameUI{
   txt('caption',topics[mode]);const d=frame();
   txt('aside',mode==='menu'?'已暂停':mode==='map'?(matchMedia('(pointer:coarse)').matches?'再点一次图标前往':'点击图标前往'):(mode==='about'?'v4.2':''));
   $('world').hidden=mode!=='map';
+  $('mapTour').hidden=mode!=='map'||!campusTour.web;
   const el=$('body');el.scrollTop=0;el.innerHTML='';
   if(mode==='menu'){
    const actions=[['map','map','地图'],['light','sun','时间与天气'],['rooms','home','室内场景'],['wings','school','教学楼首层'],['cars','car','校园车辆'],['person','profile','切换人物'],['suit','shirt','更换校服']];

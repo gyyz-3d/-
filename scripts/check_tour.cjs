@@ -64,4 +64,15 @@ for (const address of ['#landmark=0', '#zone=study', '#landmark=library&next=bad
   assert.ok(request.invalid && !request.origin);
 }
 assert.equal(tourPath('en'), '/en/tour/');
-console.log('Verified four tour arrivals and return paths in both languages');
+const position = snapshot().slice();
+const library = stops.find(s => s.id === 'library');
+position[128] = library.marker.x;
+position[129] = library.marker.y;
+assert.equal(nearbyTour(stops, points, position), library);
+position[90] = 1;
+assert.equal(nearbyTour(stops, points, position, 7), undefined);
+position[90] = 0;
+position[75] = 0;
+assert.equal(nearbyTour(stops, points, position, 7), undefined);
+assert.equal(tourRequest(new URL('https://example.org/game/'), catalog).origin, undefined);
+console.log('Verified four tour arrivals, ambiguous areas and return paths in both languages');
