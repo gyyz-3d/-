@@ -2,8 +2,17 @@
 
 游戏和展示页分别在 `src/game/` 和 `src/viewer/` 中维护。各自的 index.html 保留结构和占位符，style.css 管理样式。修改后运行对应的构建命令并刷新浏览器。
 
-游戏的七个 JS 文件共享作用域。执行顺序见 scripts/build_game.py 的 SCRIPTS。engine 负责 WASM 接口，resources 加载资源，renderer 渲染场景，audio 管理声音，map 和 ui 绘制地图与界面，main 启动主循环。
+游戏的 JS 文件共享作用域。执行顺序见 scripts/build_game.py 的 SCRIPTS。engine 负责 WASM 接口，resources 加载资源，renderer 渲染场景，audio 管理声音，map 和 ui 绘制地图与界面，tour 处理观山湖导览定位与返回，main 启动主循环。
 
 展示页来自压缩后的脚本。vendor.js 与 main.js 共享同一个闭包，构建时按顺序拼接。两段不能作为独立模块加载。原工程的变量名和模块边界无法完整恢复。
 
 安装 Node.js 后运行 `python3 scripts/verify.py`，构建两个页面，检查内联脚本语法、模型文件头、压缩数据和 WASM。推送 dev-lintao 和创建 PR 时也会执行这些检查。修改交互后还应在支持 WebGL 2 的浏览器中测试。
+
+## 观山湖导览互通
+
+网站负责稳定 ID 和双语名称。将网站 `frontend/scripts/export-tour.mjs` 的输出保存到 `src/game/tour-v1.json`。游戏的 `tourMarkers` 维护对应的地图编号和游戏内名称。校验脚本加载真实 WASM 和导航数据，逐站验证名称、传送、视角与回程地址。部署时先发布游戏，再将 `dist/game-support.json` 同步给网站。两个项目独立构建，不请求对方的仓库或资源。
+
+- 在网页打开 `/game/?lang=zh#landmark=entrance` 可从中心广场以第一人称出发。另支持南明门 `nanming`、图书馆 `library`、丫丫湖 `lake`。语言参数仅决定互通界面和返回地址。直接打开游戏沿用原出生点和视角，无效地标会提示从地图选择。
+- 点击左上角地点牌或在暂停菜单打开校园导览。地图传送后可查看当前位置，回到出发地始终使用首次进入的地标。没有出发记录时仍能返回全景。关闭导览卡可接着玩。
+- 位置使用游戏地图平面单位。距明确选择的站点小于 3 时优先保留该站。否则只在 24 内有唯一试点，且比其他地图点至少近 2 时直接推荐。室内、校外或难以区分的地点显示候选列表。南明门站位在一号门外，丫丫湖对应网站的丫丫湖光。
+- 网页与导览部署在同一域名的固定路径下。游戏不接受外部返回地址。以 `file:` 打开独立 HTML 时隐藏在线导览入口，不依赖在线资源。

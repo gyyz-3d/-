@@ -37,5 +37,7 @@ for path in (assets / "data").glob("*.zlib"):
 subprocess.run(["node", "-e", "new WebAssembly.Module(require('fs').readFileSync(process.argv[1]))",
                 str(assets / "engine/engine.wasm")], check=True)
 
+subprocess.run(["node", str(build_game.ROOT / "scripts/check_tour.cjs")], check=True)
+
 if notes:
     (build_game.ROOT / "dist/release-notes.md").write_text(notes, encoding="utf-8")
